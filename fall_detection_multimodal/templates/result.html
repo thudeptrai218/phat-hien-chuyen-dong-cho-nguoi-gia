@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kết quả nhận diện té ngã</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="app-shell wide">
+    <section class="result-header">
+      <div>
+        <p class="eyebrow">Kết quả phân tích</p>
+        <h1>{{ result.summary }}</h1>
+      </div>
+      <a class="secondary-button" href="{{ url_for('index') }}">Phân tích video khác</a>
+    </section>
+
+    {% if not result.model_loaded %}
+      <section class="alert">
+        <p>
+          Chưa load được model pose tại <code>{{ model_path }}</code>.
+          Ứng dụng đang dùng chế độ heuristic để phân loại tạm thời.
+        </p>
+      </section>
+    {% endif %}
+
+    <section class="result-layout">
+      <div class="video-panel">
+        <video class="result-video" controls src="{{ video_url }}"></video>
+      </div>
+
+      <aside class="summary-panel">
+        <div class="verdict {{ 'danger' if result.event_detected else 'safe' }}">
+          <span>Đánh giá</span>
+          <strong>{{ "Có nguy cơ té ngã" if result.event_detected else "Chưa phát hiện té ngã" }}</strong>
+        </div>
+
+        <dl class="metrics">
+          <div>
+            <dt>Chế độ nhận diện</dt>
+            <dd>{{ result.prediction_mode }}</dd>
+          </div>
+          <div>
+            <dt>Tổng số frame</dt>
+            <dd>{{ result.total_frames }}</dd>
+          </div>
+          <div>
+            <dt>Frame có dự đoán</dt>
+            <dd>{{ result.scored_frames }}</dd>
+          </div>
+          <div>
+            <dt>Frame té ngã ổn định</dt>
+            <dd>{{ result.fall_frames }}</dd>
+          </div>
+          <div>
+            <dt>Tỷ lệ té ngã</dt>
+            <dd>{{ "%.1f"|format(result.fall_ratio * 100) }}%</dd>
+          </div>
+          <div>
+            <dt>Điểm cao nhất</dt>
+            <dd>{{ "%.2f"|format(result.peak_score) }}</dd>
+          </div>
+          <div>
+            <dt>Chuỗi té ngã dài nhất</dt>
+            <dd>{{ result.max_consecutive_fall }} frame</dd>
+          </div>
+          <div>
+            <dt>Ngưỡng / làm mượt</dt>
+            <dd>{{ result.threshold }} / {{ result.smoothing_window }} frame</dd>
+          </div>
+        </dl>
+
+        <a class="primary-button full" href="{{ video_url }}" download>Tải video kết quả</a>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
